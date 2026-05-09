@@ -29,7 +29,7 @@
           </div>
 
           <!-- Progress -->
-          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800">
             <div class="flex justify-between text-xs text-slate-400 mb-1">
               <span>Progress</span>
               <span>{{ currentStep }}/{{ steps.length - 1 }}</span>
@@ -186,7 +186,7 @@
             </div>
           </div>
 
-          <div class="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
             <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Max Steps per Invocation</label>
             <div class="flex items-center gap-4">
               <input type="range" v-model.number="form.maxSteps" min="1" max="20" class="flex-1 accent-indigo-600" />

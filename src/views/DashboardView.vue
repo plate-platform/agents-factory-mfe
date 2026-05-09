@@ -57,7 +57,7 @@
     <div class="relative max-w-7xl mx-auto px-6 -mt-6">
 
       <!-- Filter bar -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3 mb-6 flex items-center justify-between gap-3 shadow-sm">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3 mb-6 flex items-center justify-between gap-3 shadow-sm shadow-slate-200/80 dark:shadow-none">
         <div class="flex items-center gap-1">
           <button v-for="opt in filterOpts" :key="opt.value" @click="filter = opt.value"
             :class="[
@@ -90,7 +90,7 @@
           v-for="agent in filteredAgents"
           :key="agent.id"
           @click="goToAgent(agent.id)"
-          class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 cursor-pointer transition-all duration-200 hover:shadow-lg hover:shadow-indigo-500/8 hover:-translate-y-0.5 hover:border-indigo-200 dark:hover:border-indigo-800 overflow-hidden"
+          class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer transition-all duration-200 hover:shadow-md hover:shadow-indigo-500/10 hover:-translate-y-0.5 hover:border-indigo-300 dark:hover:border-indigo-700 overflow-hidden"
         >
           <!-- Colored top accent stripe -->
           <div :class="['h-1 w-full', statusStripe(agent.status)]"></div>
@@ -113,7 +113,7 @@
                     </span>
                     <span v-else :class="['w-2 h-2 rounded-full flex-shrink-0', statusDot(agent.status)]"></span>
                     <span class="text-xs text-slate-500 dark:text-slate-400 capitalize">{{ agent.status }}</span>
-                    <span class="text-slate-200 dark:text-slate-700">·</span>
+                    <span class="text-slate-300 dark:text-slate-600">·</span>
                     <span class="text-xs text-slate-400 dark:text-slate-500">{{ agent.team }}</span>
                   </div>
                 </div>
@@ -127,7 +127,7 @@
 
             <!-- Model chip -->
             <div class="flex items-center gap-2 mb-4">
-              <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <svg class="w-3 h-3 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
                 <span class="text-[11px] font-mono text-slate-600 dark:text-slate-300">{{ agent.baseModel }}</span>
               </div>
@@ -139,15 +139,15 @@
 
             <!-- Stats row -->
             <div class="grid grid-cols-3 gap-2 mb-4">
-              <div class="text-center p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <div class="text-center p-2 rounded-xl bg-slate-100 dark:bg-slate-800/60">
                 <div class="text-sm font-bold tabular-nums text-slate-800 dark:text-slate-100">{{ formatInvocations(agent.invocations) }}</div>
                 <div class="text-[10px] text-slate-400 mt-0.5">calls</div>
               </div>
-              <div class="text-center p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <div class="text-center p-2 rounded-xl bg-slate-100 dark:bg-slate-800/60">
                 <div class="text-sm font-bold tabular-nums text-slate-800 dark:text-slate-100">{{ agent.avgLatencyMs > 0 ? agent.avgLatencyMs + 'ms' : '—' }}</div>
                 <div class="text-[10px] text-slate-400 mt-0.5">avg latency</div>
               </div>
-              <div class="text-center p-2 rounded-xl" :class="agent.errorRate > 1 ? 'bg-red-50 dark:bg-red-500/10' : 'bg-slate-50 dark:bg-slate-800/60'">
+              <div class="text-center p-2 rounded-xl" :class="agent.errorRate > 1 ? 'bg-red-50 dark:bg-red-500/10' : 'bg-slate-100 dark:bg-slate-800/60'">
                 <div class="text-sm font-bold tabular-nums" :class="agent.errorRate > 1 ? 'text-red-600 dark:text-red-400' : 'text-slate-800 dark:text-slate-100'">{{ agent.errorRate }}%</div>
                 <div class="text-[10px] text-slate-400 mt-0.5">errors</div>
               </div>
@@ -172,7 +172,7 @@
           </div>
 
           <!-- Card footer -->
-          <div class="px-5 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 flex items-center justify-between">
             <span class="text-[11px] text-slate-400 dark:text-slate-500">
               {{ agent.lastInvoked ? 'Last run ' + timeAgo(agent.lastInvoked) : 'Never invoked' }}
             </span>

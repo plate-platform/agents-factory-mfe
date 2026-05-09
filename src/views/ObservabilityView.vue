@@ -64,13 +64,13 @@
 
     <!-- Trace table -->
     <div class="card p-0 overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h2 class="text-base font-semibold text-slate-900 dark:text-white">Invocation Traces</h2>
         <span class="text-xs text-slate-400">{{ filteredTraces.length }} traces</span>
       </div>
 
       <!-- Table header -->
-      <div class="hidden md:grid grid-cols-12 px-6 py-2 border-b border-slate-100 dark:border-slate-800 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+      <div class="hidden md:grid grid-cols-12 px-6 py-2 border-b border-slate-200 dark:border-slate-800 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
         <div class="col-span-2">Time</div>
         <div class="col-span-2">Agent</div>
         <div class="col-span-4">Prompt</div>

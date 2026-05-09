@@ -16,9 +16,13 @@ export function useDarkMode() {
       isDark.value = window.matchMedia('(prefers-color-scheme: dark)').matches
       if (isDark.value) document.documentElement.classList.add('dark')
       else document.documentElement.classList.remove('dark')
-    } else {
+    } else if (stored === 'dark') {
       isDark.value = true
       document.documentElement.classList.add('dark')
+    } else {
+      // Default to light — shell will push the correct theme on load
+      isDark.value = false
+      document.documentElement.classList.remove('dark')
     }
   }
 

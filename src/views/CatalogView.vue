@@ -78,7 +78,7 @@
         </div>
 
         <!-- CTA -->
-        <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
           <RouterLink
             :to="{ path: '/create', query: { template: tpl.id } }"
             class="btn btn-primary w-full text-sm py-2"

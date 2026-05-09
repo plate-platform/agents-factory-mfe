@@ -112,7 +112,7 @@
 
         <!-- Trace logs -->
         <div class="lg:col-span-2 card p-0 overflow-hidden">
-          <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+          <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
             <h2 class="text-base font-semibold text-slate-900 dark:text-white">Recent Invocations</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Chain-of-thought traces for the last 2 sessions</p>
           </div>
@@ -136,7 +136,7 @@
               </div>
 
               <!-- Steps timeline -->
-              <div class="space-y-2 pl-2 border-l-2 border-slate-100 dark:border-slate-800 ml-2">
+              <div class="space-y-2 pl-2 border-l-2 border-slate-200 dark:border-slate-800 ml-2">
                 <div v-for="step in trace.steps_detail" :key="step.step" class="flex items-start gap-3">
                   <div :class="['w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0 -ml-[5px]', stepDot(step.type)]"></div>
                   <div class="flex-1 min-w-0">
@@ -154,7 +154,7 @@
             </div>
           </div>
 
-          <div class="px-6 py-3 border-t border-slate-100 dark:border-slate-800">
+          <div class="px-6 py-3 border-t border-slate-200 dark:border-slate-800">
             <RouterLink to="/observability" class="text-sm text-indigo-600 dark:text-indigo-400 hover:underline">
               View all traces in Observability →
             </RouterLink>
