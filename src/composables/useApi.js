@@ -69,19 +69,37 @@ export function useToolsApi() {
 }
 
 // ── Agents ────────────────────────────────────────────────────────────────────
+
+function normalizeAgent(a) {
+  if (!a) return a
+  a.metrics = {
+    invocationCount: parseFloat(a.invocationCount) || 0,
+    costMtd:         parseFloat(a.costMtd)         || 0,
+    errorRate:       parseFloat(a.errorRate)        || 0,
+    avgLatencyMs:    parseFloat(a.avgLatencyMs)     || 0,
+  }
+  return a
+}
+
 export function useAgentsApi() {
   return {
-    listAgents:     (params = {}) => {
+    listAgents: async (params = {}) => {
       const q = new URLSearchParams(params).toString()
-      return request('GET', `/agents${q ? '?' + q : ''}`)
+      const r = await request('GET', `/agents${q ? '?' + q : ''}`)
+      if (r?.agents) r.agents = r.agents.map(normalizeAgent)
+      return r
     },
-    getAgent:       (id)       => request('GET',    `/agents/${id}`),
+    getAgent: async (id) => {
+      const a = await request('GET', `/agents/${id}`)
+      return normalizeAgent(a)
+    },
     createAgent:    (body)     => request('POST',   '/agents', body),
     updateAgent:    (id, body) => request('PUT',    `/agents/${id}`, body),
     deleteAgent:    (id)       => request('DELETE', `/agents/${id}`),
     activateAgent:  (id)       => request('POST',   `/agents/${id}/activate`),
     deactivateAgent:(id)       => request('POST',   `/agents/${id}/deactivate`),
     promoteAgent:   (id, body) => request('POST',   `/agents/${id}/promote`, body),
+    invokeAgent:    (id, body) => request('POST',   `/agents/${id}/invoke`, body),
   }
 }
 

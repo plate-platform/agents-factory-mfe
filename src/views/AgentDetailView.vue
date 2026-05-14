@@ -201,6 +201,140 @@
         </div>
       </div>
 
+      <!-- Playground tab -->
+      <div v-if="activeTab === 'playground'" class="animate-fade-in">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col" style="height: 560px;">
+
+          <!-- Toolbar -->
+          <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 rounded-full" :class="agent.status === 'active' ? 'bg-emerald-500' : 'bg-slate-400'"></div>
+              <span class="text-xs font-medium text-slate-600 dark:text-slate-400">{{ agent.name || agent.id }}</span>
+              <span class="badge badge-indigo text-[10px]">{{ agent.model?.id || 'unknown model' }}</span>
+            </div>
+            <button v-if="playgroundMessages.length" @click="clearPlayground" class="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+              Clear
+            </button>
+          </div>
+
+          <!-- Not active warning -->
+          <div v-if="agent.status !== 'active'" class="flex-1 flex items-center justify-center p-8">
+            <div class="text-center">
+              <div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center mx-auto mb-3">
+                <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+              </div>
+              <p class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Agent is not active</p>
+              <p class="text-xs text-slate-400 mb-4">Activate this agent before sending prompts</p>
+              <button @click="activate" :disabled="actionLoading.has('activate')" class="btn btn-primary text-sm">Activate Agent</button>
+            </div>
+          </div>
+
+          <!-- Message thread -->
+          <div v-else ref="playgroundScrollRef" class="flex-1 overflow-y-auto p-4 space-y-4">
+            <!-- Empty state -->
+            <div v-if="!playgroundMessages.length" class="h-full flex flex-col items-center justify-center text-center gap-3 py-8">
+              <div class="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 flex items-center justify-center">
+                <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-slate-700 dark:text-slate-300">Send a prompt to test this agent</p>
+                <p class="text-xs text-slate-400 mt-1">Responses are simulated — runs are recorded in the Runs tab</p>
+              </div>
+              <!-- Starter prompts -->
+              <div class="flex flex-wrap gap-2 justify-center mt-2">
+                <button
+                  v-for="starter in starterPrompts"
+                  :key="starter"
+                  @click="playgroundInput = starter; sendPlaygroundMessage()"
+                  class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-indigo-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                >{{ starter }}</button>
+              </div>
+            </div>
+
+            <!-- Messages -->
+            <div v-for="msg in playgroundMessages" :key="msg.id" :class="['flex gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start']">
+              <!-- Assistant / error avatar -->
+              <div v-if="msg.role !== 'user'" :class="['w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5', msg.role === 'error' ? 'bg-red-100 dark:bg-red-500/20' : 'bg-indigo-100 dark:bg-indigo-500/20']">
+                <svg v-if="msg.role === 'error'" class="w-3.5 h-3.5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01"/></svg>
+                <svg v-else class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2h-2"/></svg>
+              </div>
+
+              <div :class="['max-w-[75%] space-y-1.5', msg.role === 'user' ? 'items-end' : 'items-start', 'flex flex-col']">
+                <!-- Bubble -->
+                <div :class="[
+                  'px-4 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap',
+                  msg.role === 'user'
+                    ? 'bg-indigo-600 text-white rounded-br-sm'
+                    : msg.role === 'error'
+                      ? 'bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-500/30 rounded-bl-sm'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-bl-sm'
+                ]">{{ msg.text }}</div>
+
+                <!-- Steps + usage (assistant only) -->
+                <div v-if="msg.role === 'assistant' && (msg.steps?.length || msg.usage)" class="space-y-1.5 w-full">
+                  <!-- Step pills -->
+                  <div v-if="msg.steps?.length" class="flex flex-wrap gap-1">
+                    <span v-for="(step, i) in msg.steps" :key="i"
+                      :class="['inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-medium',
+                        step.type === 'tool_call' ? 'bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400' :
+                        step.type === 'response' ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' :
+                        'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400']">
+                      <svg v-if="step.type === 'tool_call'" class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+                      {{ step.type === 'tool_call' ? (step.toolName || step.toolId) : step.type }}
+                      <span v-if="step.latencyMs" class="opacity-60">{{ step.latencyMs }}ms</span>
+                    </span>
+                  </div>
+                  <!-- Usage row -->
+                  <div v-if="msg.usage" class="flex items-center gap-3 text-[10px] text-slate-400 dark:text-slate-500">
+                    <span>{{ msg.usage.inputTokens }}↑ {{ msg.usage.outputTokens }}↓ tokens</span>
+                    <span>${{ msg.usage.costUsd?.toFixed(6) }}</span>
+                    <span>{{ msg.usage.latencyMs }}ms</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Thinking indicator -->
+            <div v-if="playgroundSending" class="flex gap-3 justify-start">
+              <div class="w-7 h-7 rounded-lg bg-indigo-100 dark:bg-indigo-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+              </div>
+              <div class="bg-slate-100 dark:bg-slate-800 rounded-2xl rounded-bl-sm px-4 py-2.5">
+                <div class="flex gap-1 items-center h-4">
+                  <span class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay:0ms"></span>
+                  <span class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay:150ms"></span>
+                  <span class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay:300ms"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Input bar -->
+          <div v-if="agent.status === 'active'" class="flex-shrink-0 border-t border-slate-200 dark:border-slate-800 p-3">
+            <div class="flex items-end gap-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 focus-within:border-indigo-400 dark:focus-within:border-indigo-500 transition-colors">
+              <textarea
+                ref="playgroundInputRef"
+                v-model="playgroundInput"
+                @keydown.enter.exact.prevent="sendPlaygroundMessage"
+                placeholder="Send a message to this agent…"
+                rows="1"
+                class="flex-1 resize-none bg-transparent text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 outline-none leading-relaxed"
+                style="max-height: 120px; field-sizing: content;"
+              ></textarea>
+              <button
+                @click="sendPlaygroundMessage"
+                :disabled="!playgroundInput.trim() || playgroundSending"
+                class="w-7 h-7 rounded-lg bg-indigo-600 disabled:bg-slate-300 dark:disabled:bg-slate-700 flex items-center justify-center flex-shrink-0 transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed mb-0.5"
+              >
+                <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-1.5 px-1">Enter to send · Shift+Enter for newline</p>
+          </div>
+        </div>
+      </div>
+
       <!-- Runs tab -->
       <div v-if="activeTab === 'runs'" class="animate-fade-in">
         <div v-if="runsLoading" class="space-y-3">
@@ -367,7 +501,7 @@
 </template>
 
 <script setup>
-import { ref, computed, reactive, onMounted } from 'vue'
+import { ref, computed, reactive, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useAgentsApi, useRunsApi, useEvalsApi } from '../composables/useApi.js'
 
@@ -401,8 +535,55 @@ const evalForm = ref({
   assertionValue: '',
 })
 
+// ── Playground ────────────────────────────────────────────────────────────────
+const playgroundMessages = ref([])
+const playgroundInput = ref('')
+const playgroundSending = ref(false)
+const playgroundError = ref(null)
+const playgroundInputRef = ref(null)
+const playgroundScrollRef = ref(null)
+
+async function sendPlaygroundMessage() {
+  const prompt = playgroundInput.value.trim()
+  if (!prompt || playgroundSending.value) return
+
+  playgroundError.value = null
+  playgroundMessages.value.push({ role: 'user', text: prompt, id: Date.now() })
+  playgroundInput.value = ''
+  playgroundSending.value = true
+
+  try {
+    const run = await agentsApi.invokeAgent(agentId, { prompt })
+    const responseText = run?.output?.text || run?.body?.output?.text || JSON.stringify(run)
+    const usage = run?.usage || run?.body?.usage
+    playgroundMessages.value.push({
+      role: 'assistant',
+      text: responseText,
+      usage,
+      steps: run?.steps || run?.body?.steps || [],
+      id: Date.now() + 1,
+    })
+  } catch (e) {
+    playgroundError.value = e.message || 'Invocation failed'
+    playgroundMessages.value.push({ role: 'error', text: playgroundError.value, id: Date.now() + 1 })
+  } finally {
+    playgroundSending.value = false
+    await nextTick()
+    playgroundInputRef.value?.focus()
+    if (playgroundScrollRef.value) {
+      playgroundScrollRef.value.scrollTop = playgroundScrollRef.value.scrollHeight
+    }
+  }
+}
+
+function clearPlayground() {
+  playgroundMessages.value = []
+  playgroundError.value = null
+}
+
 const tabs = [
   { value: 'config', label: 'Config' },
+  { value: 'playground', label: 'Playground' },
   { value: 'runs', label: 'Runs' },
   { value: 'evals', label: 'Evals' },
 ]
@@ -530,6 +711,14 @@ async function removeEval(evalId) {
     actionError.value = e.message
   }
 }
+
+const starterPrompts = computed(() => {
+  const providerRef = agent.value?.providerRef || ''
+  if (providerRef.includes('bedrock')) return ['Find high-priority leads', 'Summarise recent deal activity', 'Which accounts need follow-up?']
+  if (providerRef.includes('vertex')) return ['Check pipeline status', 'Run daily aggregation job', 'Show me cost breakdown for today']
+  if (providerRef.includes('azure')) return ['Draft a response for ticket #1042', 'Find open tickets for this customer', 'Suggest a KB article']
+  return ['What is the cluster health?', 'List running deployments', 'Say hello']
+})
 
 // ── Computed ──────────────────────────────────────────────────────────────────
 const costPctVal = computed(() => {

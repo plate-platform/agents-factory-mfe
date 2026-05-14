@@ -28,6 +28,21 @@
         </RouterLink>
       </nav>
 
+      <!-- Compact section nav shown when embedded in the shell (replaces standalone top nav) -->
+      <nav v-if="!isStandalone" class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-2 flex items-center gap-1 sticky top-0 z-30">
+        <RouterLink
+          v-for="item in navItems"
+          :key="item.path"
+          :to="item.path"
+          :class="[
+            'px-3 py-1.5 rounded-lg text-sm font-medium transition-all',
+            isActive(item.path)
+              ? 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-400'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+          ]"
+        >{{ item.label }}</RouterLink>
+      </nav>
+
       <main class="animate-fade-in">
         <RouterView />
       </main>
@@ -45,12 +60,14 @@ import { NAV_ITEMS } from './router/index.js'
 
 const { init } = useDarkMode()
 const route = useRoute()
-const isEmbeddedInShell = ref(false)
+// Detect iframe synchronously to avoid nav flash on first render
+const isEmbeddedInShell = ref(
+  window.self !== window.top || window.__PLATE_SHELL__ === true
+)
 
 onMounted(() => {
   init()
-  const isInIframe = window.self !== window.top
-  isEmbeddedInShell.value = isInIframe || !!window.__PLATE_AUTH_TOKEN__ || window.__PLATE_SHELL__ === true
+  isEmbeddedInShell.value = window.self !== window.top || !!window.__PLATE_AUTH_TOKEN__ || window.__PLATE_SHELL__ === true
 })
 
 const isStandalone = computed(() => !isEmbeddedInShell.value)

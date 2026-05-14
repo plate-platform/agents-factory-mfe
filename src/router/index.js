@@ -8,6 +8,7 @@ export const NAV_ITEMS = [
   { label: 'Providers',     path: '/providers',     icon: 'cloud' },
   { label: 'Teams',         path: '/teams',         icon: 'users' },
   { label: 'Tools',         path: '/tools',         icon: 'wrench' },
+  { label: 'Governance',    path: '/governance',    icon: 'shield' },
   { label: 'Observability', path: '/observability', icon: 'chart' },
 ]
 
@@ -57,6 +58,12 @@ const router = createRouter({
       name: 'agent-detail',
       component: () => import('../views/AgentDetailView.vue'),
       meta: { title: 'Agent Detail' },
+    },
+    {
+      path: '/governance',
+      name: 'governance',
+      component: () => import('../views/GovernanceView.vue'),
+      meta: { title: 'Governance' },
     },
     {
       path: '/observability',

@@ -164,7 +164,7 @@
 
             <!-- Team + provider -->
             <div class="flex items-center gap-2 mb-3 flex-wrap">
-              <span v-if="agent.teamRef" class="badge badge-neutral text-[10px]">{{ agent.teamRef }}</span>
+              <span v-if="agent.team || agent.teamRef" class="badge badge-neutral text-[10px]">{{ agent.team || agent.teamRef }}</span>
               <span v-if="agent.providerRef" class="badge badge-indigo text-[10px]">{{ agent.providerRef }}</span>
               <span v-if="agent.model?.id" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-mono text-slate-600 dark:text-slate-300">
                 <svg class="w-3 h-3 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
@@ -352,7 +352,7 @@ const headerStats = computed(() => {
 const filteredAgents = computed(() => {
   return agents.value.filter(a => {
     if (statusFilter.value !== 'all' && a.status !== statusFilter.value) return false
-    if (teamFilter.value && a.teamRef !== teamFilter.value) return false
+    if (teamFilter.value && (a.team || a.teamRef) !== teamFilter.value) return false
     if (search.value) {
       const q = search.value.toLowerCase()
       const name = (a.displayName || a.name || a.id || '').toLowerCase()
