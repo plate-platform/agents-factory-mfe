@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import federation from '@originjs/vite-plugin-federation'
+import { resolve } from 'path'
 
 export default defineConfig({
   plugins: [
@@ -14,6 +15,11 @@ export default defineConfig({
       shared: ['vue', 'vue-router']
     })
   ],
+  resolve: {
+    alias: {
+      '@plate/shell-sdk': resolve(__dirname, '../shell-sdk/src/index.ts'),
+    }
+  },
   server: {
     port: 3007,
     cors: true,

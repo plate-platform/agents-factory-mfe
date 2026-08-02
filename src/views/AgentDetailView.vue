@@ -415,6 +415,12 @@
         </div>
       </div>
 
+      <!-- Extension slot: enterprise tab content (Kovern, etc.) -->
+      <ExtensionSlot
+        name="agent-detail.tab-content"
+        :context="{ agentId, activeTab, namespace: agent?.namespace || 'kagent' }"
+      />
+
       <!-- Evals tab -->
       <div v-if="activeTab === 'evals'" class="animate-fade-in space-y-4">
         <div class="flex items-center justify-between">
@@ -490,6 +496,11 @@
           </div>
         </div>
       </div>
+
+      <!-- Governance tab (Kovern) -->
+      <div v-if="activeTab === 'governance'" class="animate-fade-in">
+        <KovernGovernancePanel :agent-id="agentId" :namespace="agent?.namespace || 'kagent'" />
+      </div>
     </template>
 
     <!-- Not found -->
@@ -503,7 +514,9 @@
 <script setup>
 import { ref, computed, reactive, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
+import { ExtensionSlot } from '@plate/shell-sdk'
 import { useAgentsApi, useRunsApi, useEvalsApi } from '../composables/useApi.js'
+import KovernGovernancePanel from '../components/KovernGovernancePanel.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -586,7 +599,10 @@ const tabs = [
   { value: 'playground', label: 'Playground' },
   { value: 'runs', label: 'Runs' },
   { value: 'evals', label: 'Evals' },
+  { value: 'governance', label: 'Governance' },
 ]
+
+const hasGovernanceExtensions = ref(false)
 
 onMounted(async () => {
   try {

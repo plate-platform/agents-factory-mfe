@@ -66,6 +66,12 @@ const router = createRouter({
       meta: { title: 'Governance' },
     },
     {
+      path: '/governance/policies',
+      name: 'governance-policies',
+      component: () => import('../views/GovernancePoliciesView.vue'),
+      meta: { title: 'TokenQuota & Livelocks' },
+    },
+    {
       path: '/observability',
       name: 'observability',
       component: () => import('../views/ObservabilityView.vue'),

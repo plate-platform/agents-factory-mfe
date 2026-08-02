@@ -61,6 +61,12 @@ const getConfig = () => window.__PLATE_CONFIG__ || {}
 
 onMounted(() => {
   window.addEventListener('message', handleTokenMessage)
+  const config = getConfig()
+  // If auth is disabled globally, allow access without token
+  if (!config.AUTH_ENABLED) {
+    hasToken.value = true
+    return
+  }
   if (checkExistingToken()) return
   handleOAuthCallback()
 })
